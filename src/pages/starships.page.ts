@@ -40,7 +40,7 @@ export class StarshipsPage {
 
   private buildUrl(path: string, params?: Record<string, string | undefined>): string {
     const url = new URL(`${BASE}${path}`);
-    if (params) for (const [k, v] of Object.entries(params)) if (v !== undefined) url.searchParams.set(k, v);
+    for (const [k, v] of Object.entries(params ?? {})) if (v !== undefined) url.searchParams.set(k, v);
     return url.toString();
   }
 }
