@@ -17,7 +17,7 @@ export class FilmsPage {
   }
 
   async getByRawId(id: string): Promise<APIResponse> {
-    return this.ctx.get(this.buildUrl(`/films/${id}/`));
+    return this.ctx.get(`${BASE}/films/${id}/`);
   }
 
   async resolveUrl<T>(url: string): Promise<{ response: APIResponse; body: T }> {
@@ -31,18 +31,11 @@ export class FilmsPage {
   async submitPatch(data?: unknown): Promise<APIResponse>  { return this.ctx.patch(`${BASE}/films/1/`, { data }); }
   async submitDelete(): Promise<APIResponse>               { return this.ctx.delete(`${BASE}/films/1/`); }
 
-  private async get<T>(
-    path: string,
-    params?: Record<string, string | undefined>,
-  ): Promise<{ response: APIResponse; body: T }> {
-    const response = await this.ctx.get(this.buildUrl(path, params));
+  private async get<T>(path: string, params?: Record<string, string | undefined>): Promise<{ response: APIResponse; body: T }> {
+    const response = await this.ctx.get(`${BASE}${path}`, {
+      params: Object.fromEntries(Object.entries(params ?? {}).filter(([, v]) => v !== undefined)) as Record<string, string>,
+    });
     const body = (await response.json()) as T;
     return { response, body };
-  }
-
-  private buildUrl(path: string, params?: Record<string, string | undefined>): string {
-    const url = new URL(`${BASE}${path}`);
-    if (params) for (const [k, v] of Object.entries(params)) if (v !== undefined) url.searchParams.set(k, v);
-    return url.toString();
   }
 }
