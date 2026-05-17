@@ -1,11 +1,10 @@
-﻿/**
+/**
  * People — Pagination Tests
  * Covers: TC-045-052
  */
 
-import { test, expect } from '../../../src/fixtures/api.fixtures';
+import { test, expect, INVALID_PAGES, PAGINATION} from '../../../src/fixtures/api.fixtures';
 import { assertOk, assertClientError, assertFirstPage, assertLastPage, assertHasNextPage } from '../../../src/helpers/assertions';
-import { INVALID_PAGES, PAGINATION } from '../../../src/data/test-data';
 
 test.describe('People — Pagination', () => {
 

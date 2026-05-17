@@ -1,11 +1,10 @@
-﻿/**
+/**
  * Integration — Cross-Endpoint Relationship Tests
  * Covers: TC-053-060
  */
 
-import { test, expect } from '../../../src/fixtures/api.fixtures';
+import { test, expect, PEOPLE, FILMS, PLANETS, STARSHIPS} from '../../../src/fixtures/api.fixtures';
 import { assertOk } from '../../../src/helpers/assertions';
-import { PEOPLE, FILMS, PLANETS, STARSHIPS } from '../../../src/data/test-data';
 import { Person, Film, Planet, Starship } from '../../../src/types';
 
 test.describe('Integration — Cross-Endpoint Relationships', () => {

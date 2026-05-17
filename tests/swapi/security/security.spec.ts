@@ -1,11 +1,10 @@
-﻿/**
+/**
  * Security & Protocol Tests
  * Covers: TC-001/002, TC-034, TC-039/040, TC-064, TC-065
  */
 
-import { test, expect } from '../../../src/fixtures/api.fixtures';
+import { test, expect, SECURITY_PAYLOADS} from '../../../src/fixtures/api.fixtures';
 import { assertOk, assertClientError, assertNotFound } from '../../../src/helpers/assertions';
-import { SECURITY_PAYLOADS } from '../../../src/data/test-data';
 
 test.describe('Security & Protocol', () => {
 

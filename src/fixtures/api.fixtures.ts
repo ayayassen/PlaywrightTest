@@ -27,3 +27,4 @@ export const test = base.extend<ApiFixtures>({
 });
 
 export { expect } from '@playwright/test';
+export * from '../data/test-data';

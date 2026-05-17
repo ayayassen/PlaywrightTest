@@ -1,11 +1,10 @@
-﻿/**
+/**
  * Starships — Functional Tests
  * Covers: TC-018, TC-019, TC-020, TC-021
  */
 
-import { test, expect } from '../../../src/fixtures/api.fixtures';
+import { test, expect, STARSHIPS} from '../../../src/fixtures/api.fixtures';
 import { assertOk, assertPaginationEnvelope, assertFirstPage } from '../../../src/helpers/assertions';
-import { STARSHIPS } from '../../../src/data/test-data';
 
 test.describe('Starships — Functional', () => {
 

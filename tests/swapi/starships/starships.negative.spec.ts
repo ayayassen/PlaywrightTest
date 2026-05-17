@@ -1,11 +1,10 @@
-﻿/**
+/**
  * Starships — Negative Tests
  * Covers: TC-033, TC-041-044
  */
 
-import { test, expect } from '../../../src/fixtures/api.fixtures';
+import { test, expect, INVALID_IDS} from '../../../src/fixtures/api.fixtures';
 import { assertNotFound, assertMethodNotAllowed, assertClientError } from '../../../src/helpers/assertions';
-import { INVALID_IDS } from '../../../src/data/test-data';
 
 test.describe('Starships — Negative', () => {
 

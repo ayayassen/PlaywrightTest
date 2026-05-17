@@ -1,11 +1,10 @@
-﻿/**
+/**
  * Films — Negative Tests
  * Covers: TC-031, TC-041-044
  */
 
-import { test } from '../../../src/fixtures/api.fixtures';
+import { test, INVALID_IDS} from '../../../src/fixtures/api.fixtures';
 import { assertNotFound, assertMethodNotAllowed, assertClientError } from '../../../src/helpers/assertions';
-import { INVALID_IDS } from '../../../src/data/test-data';
 import { expect } from '../../../src/fixtures/api.fixtures';
 
 test.describe('Films — Negative', () => {

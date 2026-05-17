@@ -1,11 +1,10 @@
 /**
- * Planets — Schema Validation Tests
+ * Planets â€” Schema Validation Tests
  * Covers: TC-024, TC-026, TC-027, TC-028
  */
 
-import { test, expect } from '../../../src/fixtures/api.fixtures';
+import { test, expect, PLANETS} from '../../../src/fixtures/api.fixtures';
 import { assertOk, assertIso8601, assertEditedAfterCreated, assertSelfUrl, assertSwapiUrl } from '../../../src/helpers/assertions';
-import { PLANETS } from '../../../src/data/test-data';
 
 const PLANET_FIELDS = [
   'name', 'rotation_period', 'orbital_period', 'diameter', 'climate',
@@ -13,7 +12,7 @@ const PLANET_FIELDS = [
   'films', 'created', 'edited', 'url',
 ];
 
-test.describe('Planets — Schema', () => {
+test.describe('Planets â€” Schema', () => {
 
   // TC-024
   test('TC-024 | GET /planets/1/ response has all 14 required Planet fields', async ({ planetsPage }) => {

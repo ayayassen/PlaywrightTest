@@ -1,11 +1,10 @@
 /**
- * People — Schema Validation Tests
+ * People â€” Schema Validation Tests
  * Covers: TC-022, TC-026, TC-027, TC-028
  */
 
-import { test, expect } from '../../../src/fixtures/api.fixtures';
+import { test, expect, PEOPLE} from '../../../src/fixtures/api.fixtures';
 import { assertOk, assertIso8601, assertEditedAfterCreated, assertSelfUrl, assertSwapiUrl } from '../../../src/helpers/assertions';
-import { PEOPLE } from '../../../src/data/test-data';
 
 const PERSON_FIELDS = [
   'name', 'height', 'mass', 'hair_color', 'skin_color', 'eye_color',
@@ -13,7 +12,7 @@ const PERSON_FIELDS = [
   'starships', 'created', 'edited', 'url',
 ];
 
-test.describe('People — Schema', () => {
+test.describe('People â€” Schema', () => {
 
   // TC-022
   test('TC-022 | GET /people/1/ response has all 16 required Person fields', async ({ peoplePage }) => {

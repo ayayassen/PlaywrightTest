@@ -1,11 +1,10 @@
-﻿/**
+/**
  * Films — Functional Tests
  * Covers: TC-010, TC-011, TC-012, TC-013
  */
 
-import { test, expect } from '../../../src/fixtures/api.fixtures';
+import { test, expect, FILMS} from '../../../src/fixtures/api.fixtures';
 import { assertOk, assertPaginationEnvelope, assertFirstPage, assertLastPage, assertUniqueEpisodeIds } from '../../../src/helpers/assertions';
-import { FILMS } from '../../../src/data/test-data';
 import { Film } from '../../../src/types';
 
 test.describe('Films — Functional', () => {

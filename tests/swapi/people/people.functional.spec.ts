@@ -1,11 +1,10 @@
-﻿/**
+/**
  * People — Functional Tests
  * Covers: TC-004, TC-005, TC-006, TC-007, TC-008, TC-009
  */
 
-import { test, expect } from '../../../src/fixtures/api.fixtures';
+import { test, expect, PEOPLE, PAGINATION} from '../../../src/fixtures/api.fixtures';
 import { assertOk, assertPaginationEnvelope, assertFirstPage } from '../../../src/helpers/assertions';
-import { PEOPLE, PAGINATION } from '../../../src/data/test-data';
 
 test.describe('People — Functional', () => {
 

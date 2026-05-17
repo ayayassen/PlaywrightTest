@@ -1,11 +1,10 @@
-﻿/**
+/**
  * Planets — Functional Tests
  * Covers: TC-014, TC-015, TC-016, TC-017
  */
 
-import { test, expect } from '../../../src/fixtures/api.fixtures';
+import { test, expect, PLANETS} from '../../../src/fixtures/api.fixtures';
 import { assertOk, assertPaginationEnvelope, assertFirstPage, assertHasNextPage, assertPopulationField } from '../../../src/helpers/assertions';
-import { PLANETS } from '../../../src/data/test-data';
 import { Planet } from '../../../src/types';
 
 test.describe('Planets — Functional', () => {

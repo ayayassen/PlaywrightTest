@@ -1,11 +1,10 @@
 /**
- * Starships — Schema Validation Tests
+ * Starships â€” Schema Validation Tests
  * Covers: TC-025, TC-026, TC-027, TC-028
  */
 
-import { test, expect } from '../../../src/fixtures/api.fixtures';
+import { test, expect, STARSHIPS} from '../../../src/fixtures/api.fixtures';
 import { assertOk, assertIso8601, assertEditedAfterCreated, assertSelfUrl, assertSwapiUrl } from '../../../src/helpers/assertions';
-import { STARSHIPS } from '../../../src/data/test-data';
 
 const STARSHIP_FIELDS = [
   'name', 'model', 'manufacturer', 'cost_in_credits', 'length',
@@ -14,7 +13,7 @@ const STARSHIP_FIELDS = [
   'pilots', 'films', 'created', 'edited', 'url',
 ];
 
-test.describe('Starships — Schema', () => {
+test.describe('Starships â€” Schema', () => {
 
   // TC-025
   test('TC-025 | GET /starships/9/ response has all 18 required Starship fields', async ({ starshipsPage }) => {

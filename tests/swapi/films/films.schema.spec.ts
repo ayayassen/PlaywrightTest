@@ -1,11 +1,10 @@
 /**
- * Films — Schema Validation Tests
+ * Films â€” Schema Validation Tests
  * Covers: TC-023, TC-026, TC-027, TC-028
  */
 
-import { test, expect } from '../../../src/fixtures/api.fixtures';
+import { test, expect, FILMS} from '../../../src/fixtures/api.fixtures';
 import { assertOk, assertIso8601, assertEditedAfterCreated, assertSelfUrl, assertSwapiUrl } from '../../../src/helpers/assertions';
-import { FILMS } from '../../../src/data/test-data';
 
 const FILM_FIELDS = [
   'title', 'episode_id', 'opening_crawl', 'director', 'producer',
@@ -13,7 +12,7 @@ const FILM_FIELDS = [
   'species', 'created', 'edited', 'url',
 ];
 
-test.describe('Films — Schema', () => {
+test.describe('Films â€” Schema', () => {
 
   // TC-023
   test('TC-023 | GET /films/1/ response has all 14 required Film fields', async ({ filmsPage }) => {
