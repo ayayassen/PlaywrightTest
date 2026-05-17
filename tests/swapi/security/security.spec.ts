@@ -9,6 +9,22 @@ import { SECURITY_PAYLOADS } from '../../../src/data/test-data';
 
 test.describe('Security & Protocol', () => {
 
+  // TC-003 — known defect: swapi.dev TLS certificate is expired.
+  // test.fail() documents this as an expected failure. When the cert is
+  // renewed this test will unexpectedly pass, and Playwright will surface it
+  // so the flag can be removed.
+  test('TC-003 | TLS certificate is valid (known defect: cert is expired)', async ({ playwright }) => {
+    test.fail();
+    const ctx = await playwright.request.newContext({ ignoreHTTPSErrors: false });
+    try {
+      const response = await ctx.get('https://swapi.dev/api/');
+      expect(response.ok()).toBe(true);
+    } finally {
+      await ctx.dispose();
+    }
+  });
+
+
   for (const payload of SECURITY_PAYLOADS) {
     test(`TC-039/040 | Malicious search payload is handled safely: "${payload.slice(0, 30)}"`, async ({ request }) => {
       const response = await request.get('https://swapi.dev/api/people/', { params: { search: payload } });
