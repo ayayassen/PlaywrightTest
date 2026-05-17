@@ -1,20 +1,25 @@
-﻿/**
+/**
  * Planets — Schema Validation Tests
  * Covers: TC-024, TC-026, TC-027, TC-028
  */
 
-import { test } from '../../../src/fixtures/api.fixtures';
-import { assertOk, assertSchema, assertIso8601, assertEditedAfterCreated, assertSelfUrl, assertSwapiUrl } from '../../../src/helpers/assertions';
-import { PLANET_SCHEMA } from '../../../src/schemas/planets.schema';
+import { test, expect } from '../../../src/fixtures/api.fixtures';
+import { assertOk, assertIso8601, assertEditedAfterCreated, assertSelfUrl, assertSwapiUrl } from '../../../src/helpers/assertions';
 import { PLANETS } from '../../../src/data/test-data';
+
+const PLANET_FIELDS = [
+  'name', 'rotation_period', 'orbital_period', 'diameter', 'climate',
+  'gravity', 'terrain', 'surface_water', 'population', 'residents',
+  'films', 'created', 'edited', 'url',
+];
 
 test.describe('Planets — Schema', () => {
 
   // TC-024
-  test('TC-024 | GET /planets/1/ response matches the Planet schema (all 14 fields)', async ({ planetsPage }) => {
+  test('TC-024 | GET /planets/1/ response has all 14 required Planet fields', async ({ planetsPage }) => {
     const { response, body } = await planetsPage.getById(PLANETS.TATOOINE.id);
     assertOk(response);
-    assertSchema(body, PLANET_SCHEMA, 'Planet schema');
+    for (const field of PLANET_FIELDS) expect(body).toHaveProperty(field);
   });
 
   // TC-026

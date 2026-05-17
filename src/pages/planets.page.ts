@@ -1,17 +1,11 @@
 import { APIRequestContext, APIResponse } from '@playwright/test';
-import { BaseApiClient } from '../api/base.client';
-import { Planet } from '../types/planets.types';
-import { PaginatedResponse } from '../types/common.types';
+import { Planet, PaginatedResponse } from '../types';
 
-/**
- * PlanetsPage — Page Object for the /api/planets/ endpoint.
- */
-export class PlanetsPage extends BaseApiClient {
-  constructor(ctx: APIRequestContext) {
-    super(ctx);
-  }
+const BASE = 'https://swapi.dev/api';
 
-  /** TC-015 / TC-016 */
+export class PlanetsPage {
+  constructor(private readonly ctx: APIRequestContext) {}
+
   async list(params?: {
     page?: number;
     search?: string;
@@ -22,19 +16,37 @@ export class PlanetsPage extends BaseApiClient {
     return this.get<PaginatedResponse<Planet>>('/planets/', query);
   }
 
-  /** TC-014 */
   async getById(id: number): Promise<{ response: APIResponse; body: Planet }> {
     return this.get<Planet>(`/planets/${id}/`);
   }
 
-  /** TC-032 */
   async getByRawId(id: string): Promise<APIResponse> {
-    return this.getRaw(`/planets/${id}/`);
+    return this.ctx.get(this.buildUrl(`/planets/${id}/`));
   }
 
-  // ---- mutation stubs for TC-041 – TC-044 ----------------------------------
-  async submitPost(data?: unknown): Promise<APIResponse>   { return this.post('/planets/1/', data); }
-  async submitPut(data?: unknown): Promise<APIResponse>    { return this.put('/planets/1/', data); }
-  async submitPatch(data?: unknown): Promise<APIResponse>  { return this.patch('/planets/1/', data); }
-  async submitDelete(): Promise<APIResponse>               { return this.delete('/planets/1/'); }
+  async resolveUrl<T>(url: string): Promise<{ response: APIResponse; body: T }> {
+    const response = await this.ctx.get(url);
+    const body = (await response.json()) as T;
+    return { response, body };
+  }
+
+  async submitPost(data?: unknown): Promise<APIResponse>   { return this.ctx.post(`${BASE}/planets/1/`, { data }); }
+  async submitPut(data?: unknown): Promise<APIResponse>    { return this.ctx.put(`${BASE}/planets/1/`, { data }); }
+  async submitPatch(data?: unknown): Promise<APIResponse>  { return this.ctx.patch(`${BASE}/planets/1/`, { data }); }
+  async submitDelete(): Promise<APIResponse>               { return this.ctx.delete(`${BASE}/planets/1/`); }
+
+  private async get<T>(
+    path: string,
+    params?: Record<string, string>,
+  ): Promise<{ response: APIResponse; body: T }> {
+    const response = await this.ctx.get(this.buildUrl(path, params));
+    const body = (await response.json()) as T;
+    return { response, body };
+  }
+
+  private buildUrl(path: string, params?: Record<string, string>): string {
+    const url = new URL(`${BASE}${path}`);
+    if (params) for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+    return url.toString();
+  }
 }

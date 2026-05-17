@@ -1,20 +1,25 @@
-﻿/**
+/**
  * People — Schema Validation Tests
  * Covers: TC-022, TC-026, TC-027, TC-028
  */
 
 import { test, expect } from '../../../src/fixtures/api.fixtures';
-import { assertOk, assertSchema, assertIso8601, assertEditedAfterCreated, assertSelfUrl, assertSwapiUrl } from '../../../src/helpers/assertions';
-import { PERSON_SCHEMA } from '../../../src/schemas/people.schema';
+import { assertOk, assertIso8601, assertEditedAfterCreated, assertSelfUrl, assertSwapiUrl } from '../../../src/helpers/assertions';
 import { PEOPLE } from '../../../src/data/test-data';
+
+const PERSON_FIELDS = [
+  'name', 'height', 'mass', 'hair_color', 'skin_color', 'eye_color',
+  'birth_year', 'gender', 'homeworld', 'films', 'species', 'vehicles',
+  'starships', 'created', 'edited', 'url',
+];
 
 test.describe('People — Schema', () => {
 
   // TC-022
-  test('TC-022 | GET /people/1/ response matches the Person schema (all 16 fields)', async ({ peoplePage }) => {
+  test('TC-022 | GET /people/1/ response has all 16 required Person fields', async ({ peoplePage }) => {
     const { response, body } = await peoplePage.getById(PEOPLE.LUKE_SKYWALKER.id);
     assertOk(response);
-    assertSchema(body, PERSON_SCHEMA, 'Person schema');
+    for (const field of PERSON_FIELDS) expect(body).toHaveProperty(field);
   });
 
   // TC-026

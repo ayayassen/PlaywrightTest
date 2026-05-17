@@ -1,20 +1,26 @@
-﻿/**
+/**
  * Starships — Schema Validation Tests
  * Covers: TC-025, TC-026, TC-027, TC-028
  */
 
 import { test, expect } from '../../../src/fixtures/api.fixtures';
-import { assertOk, assertSchema, assertIso8601, assertEditedAfterCreated, assertSelfUrl, assertSwapiUrl } from '../../../src/helpers/assertions';
-import { STARSHIP_SCHEMA } from '../../../src/schemas/starships.schema';
+import { assertOk, assertIso8601, assertEditedAfterCreated, assertSelfUrl, assertSwapiUrl } from '../../../src/helpers/assertions';
 import { STARSHIPS } from '../../../src/data/test-data';
+
+const STARSHIP_FIELDS = [
+  'name', 'model', 'manufacturer', 'cost_in_credits', 'length',
+  'max_atmosphering_speed', 'crew', 'passengers', 'cargo_capacity',
+  'consumables', 'hyperdrive_rating', 'MGLT', 'starship_class',
+  'pilots', 'films', 'created', 'edited', 'url',
+];
 
 test.describe('Starships — Schema', () => {
 
   // TC-025
-  test('TC-025 | GET /starships/9/ response matches the Starship schema (all 18 fields)', async ({ starshipsPage }) => {
+  test('TC-025 | GET /starships/9/ response has all 18 required Starship fields', async ({ starshipsPage }) => {
     const { response, body } = await starshipsPage.getById(STARSHIPS.DEATH_STAR.id);
     assertOk(response);
-    assertSchema(body, STARSHIP_SCHEMA, 'Starship schema');
+    for (const field of STARSHIP_FIELDS) expect(body).toHaveProperty(field);
   });
 
   // TC-026

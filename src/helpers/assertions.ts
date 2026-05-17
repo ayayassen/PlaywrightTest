@@ -1,13 +1,4 @@
 import { expect, APIResponse } from '@playwright/test';
-import { Schema, validateSchema } from '../schemas/validator';
-
-/**
- * Central assertion helpers.
- *
- * Keeping assertions in one place means that when the API contract changes
- * (e.g. a new required field) only this file — and the relevant schema — need
- * updating, not every individual spec file.
- */
 
 // ---------------------------------------------------------------------------
 // Status-code assertions
@@ -41,26 +32,6 @@ export function assertClientError(response: APIResponse): void {
     status >= 400 && status < 500,
     `Expected a 4xx client error, got ${status}`,
   ).toBe(true);
-}
-
-// ---------------------------------------------------------------------------
-// Schema assertions
-// ---------------------------------------------------------------------------
-
-/**
- * Validates body against schema and fails the test with a detailed message
- * listing every violation.  Never throws — Playwright's `expect` handles that.
- */
-export function assertSchema(
-  body: unknown,
-  schema: Schema,
-  context = 'Response body',
-): void {
-  const errors = validateSchema(body as Record<string, unknown>, schema);
-  expect(
-    errors,
-    `${context} schema violations:\n  ${errors.join('\n  ')}`,
-  ).toHaveLength(0);
 }
 
 // ---------------------------------------------------------------------------

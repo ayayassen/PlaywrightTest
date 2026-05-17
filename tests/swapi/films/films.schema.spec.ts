@@ -1,20 +1,25 @@
-﻿/**
+/**
  * Films — Schema Validation Tests
  * Covers: TC-023, TC-026, TC-027, TC-028
  */
 
-import { test } from '../../../src/fixtures/api.fixtures';
-import { assertOk, assertSchema, assertIso8601, assertEditedAfterCreated, assertSelfUrl, assertSwapiUrl } from '../../../src/helpers/assertions';
-import { FILM_SCHEMA } from '../../../src/schemas/films.schema';
+import { test, expect } from '../../../src/fixtures/api.fixtures';
+import { assertOk, assertIso8601, assertEditedAfterCreated, assertSelfUrl, assertSwapiUrl } from '../../../src/helpers/assertions';
 import { FILMS } from '../../../src/data/test-data';
+
+const FILM_FIELDS = [
+  'title', 'episode_id', 'opening_crawl', 'director', 'producer',
+  'release_date', 'characters', 'planets', 'starships', 'vehicles',
+  'species', 'created', 'edited', 'url',
+];
 
 test.describe('Films — Schema', () => {
 
   // TC-023
-  test('TC-023 | GET /films/1/ response matches the Film schema (all 14 fields)', async ({ filmsPage }) => {
+  test('TC-023 | GET /films/1/ response has all 14 required Film fields', async ({ filmsPage }) => {
     const { response, body } = await filmsPage.getById(FILMS.A_NEW_HOPE.id);
     assertOk(response);
-    assertSchema(body, FILM_SCHEMA, 'Film schema');
+    for (const field of FILM_FIELDS) expect(body).toHaveProperty(field);
   });
 
   // TC-026

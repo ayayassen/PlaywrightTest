@@ -6,7 +6,7 @@
 import { test, expect } from '../../../src/fixtures/api.fixtures';
 import { assertOk, assertPaginationEnvelope, assertFirstPage, assertLastPage, assertUniqueEpisodeIds } from '../../../src/helpers/assertions';
 import { FILMS } from '../../../src/data/test-data';
-import { Film } from '../../../src/types/films.types';
+import { Film } from '../../../src/types';
 
 test.describe('Films — Functional', () => {
 
