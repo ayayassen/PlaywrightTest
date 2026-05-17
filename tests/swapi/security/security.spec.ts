@@ -9,12 +9,8 @@ import { SECURITY_PAYLOADS } from '../../../src/data/test-data';
 
 test.describe('Security & Protocol', () => {
 
-  // TC-003 — known defect: swapi.dev TLS certificate is expired.
-  // test.fail() documents this as an expected failure. When the cert is
-  // renewed this test will unexpectedly pass, and Playwright will surface it
-  // so the flag can be removed.
-  test('TC-003 | TLS certificate is valid (known defect: cert is expired)', async ({ playwright }) => {
-    test.fail();
+  // TC-003 — defect: swapi.dev TLS certificate is expired.
+  test('TC-003 | TLS certificate is valid', async ({ playwright }) => {
     const ctx = await playwright.request.newContext({ ignoreHTTPSErrors: false });
     try {
       const response = await ctx.get('https://swapi.dev/api/');
@@ -70,11 +66,8 @@ test.describe('Security & Protocol', () => {
     expect(cors, 'access-control-allow-origin header must be present').toBeDefined();
   });
 
-  // TC-066 — known defect: unsupported ?format= returns 404 instead of 400/406.
-  // The resource exists; the format is simply not supported.
-  // test.fail() documents this as a known API bug.
-  test('TC-066 | Unsupported ?format= returns 400/406, not 404 (known defect)', async ({ request }) => {
-    test.fail();
+  // TC-066 — defect: unsupported ?format= returns 404 instead of 400/406.
+  test('TC-066 | Unsupported ?format= returns 400/406, not 404', async ({ request }) => {
     const response = await request.get('https://swapi.dev/api/people/1/?format=xml');
     // The resource exists — 404 is wrong; expect 400 or 406
     const status = response.status();
