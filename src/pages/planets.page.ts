@@ -10,10 +10,7 @@ export class PlanetsPage {
     page?: number;
     search?: string;
   }): Promise<{ response: APIResponse; body: PaginatedResponse<Planet> }> {
-    const query: Record<string, string> = {};
-    if (params?.page !== undefined) query['page'] = String(params.page);
-    if (params?.search !== undefined) query['search'] = params.search;
-    return this.get<PaginatedResponse<Planet>>('/planets/', query);
+    return this.get<PaginatedResponse<Planet>>('/planets/', { page: params?.page?.toString(), search: params?.search });
   }
 
   async getById(id: number): Promise<{ response: APIResponse; body: Planet }> {
@@ -37,16 +34,16 @@ export class PlanetsPage {
 
   private async get<T>(
     path: string,
-    params?: Record<string, string>,
+    params?: Record<string, string | undefined>,
   ): Promise<{ response: APIResponse; body: T }> {
     const response = await this.ctx.get(this.buildUrl(path, params));
     const body = (await response.json()) as T;
     return { response, body };
   }
 
-  private buildUrl(path: string, params?: Record<string, string>): string {
+  private buildUrl(path: string, params?: Record<string, string | undefined>): string {
     const url = new URL(`${BASE}${path}`);
-    if (params) for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+    if (params) for (const [k, v] of Object.entries(params)) if (v !== undefined) url.searchParams.set(k, v);
     return url.toString();
   }
 }

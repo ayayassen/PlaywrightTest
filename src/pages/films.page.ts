@@ -9,9 +9,7 @@ export class FilmsPage {
   async list(params?: {
     search?: string;
   }): Promise<{ response: APIResponse; body: PaginatedResponse<Film> }> {
-    const query: Record<string, string> = {};
-    if (params?.search !== undefined) query['search'] = params.search;
-    return this.get<PaginatedResponse<Film>>('/films/', query);
+    return this.get<PaginatedResponse<Film>>('/films/', { search: params?.search });
   }
 
   async getById(id: number): Promise<{ response: APIResponse; body: Film }> {
@@ -35,16 +33,16 @@ export class FilmsPage {
 
   private async get<T>(
     path: string,
-    params?: Record<string, string>,
+    params?: Record<string, string | undefined>,
   ): Promise<{ response: APIResponse; body: T }> {
     const response = await this.ctx.get(this.buildUrl(path, params));
     const body = (await response.json()) as T;
     return { response, body };
   }
 
-  private buildUrl(path: string, params?: Record<string, string>): string {
+  private buildUrl(path: string, params?: Record<string, string | undefined>): string {
     const url = new URL(`${BASE}${path}`);
-    if (params) for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+    if (params) for (const [k, v] of Object.entries(params)) if (v !== undefined) url.searchParams.set(k, v);
     return url.toString();
   }
 }
