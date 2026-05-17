@@ -1,38 +1,29 @@
 import { test as base } from '@playwright/test';
-import { PeopleClient } from '../api/people.client';
-import { FilmsClient } from '../api/films.client';
-import { PlanetsClient } from '../api/planets.client';
-import { StarshipsClient } from '../api/starships.client';
+import { PeoplePage, FilmsPage, PlanetsPage, StarshipsPage } from '../pages';
 
 /**
- * Typed fixture bag injected into every test that imports `test` from here
- * instead of from `@playwright/test`.
+ * Playwright fixture bag — injects one Page Object per API resource.
  *
- * Clients are instantiated fresh per test because Playwright reuses the
- * request context across tests in the same worker — wrapping in a fixture
- * gives us a clean point to extend with auth headers, custom logging, etc.
- * later without touching test files.
+ * Import `test` from this file instead of `@playwright/test` in every
+ * spec so the four page objects are available as named parameters:
+ *
+ *   test('...', async ({ peoplePage, filmsPage }) => { ... })
+ *
+ * Each Page Object is instantiated fresh per test worker, giving a clean
+ * slate for request context without any shared mutable state.
  */
 type ApiFixtures = {
-  people: PeopleClient;
-  films: FilmsClient;
-  planets: PlanetsClient;
-  starships: StarshipsClient;
+  peoplePage: PeoplePage;
+  filmsPage: FilmsPage;
+  planetsPage: PlanetsPage;
+  starshipsPage: StarshipsPage;
 };
 
 export const test = base.extend<ApiFixtures>({
-  people: async ({ request }, use) => {
-    await use(new PeopleClient(request));
-  },
-  films: async ({ request }, use) => {
-    await use(new FilmsClient(request));
-  },
-  planets: async ({ request }, use) => {
-    await use(new PlanetsClient(request));
-  },
-  starships: async ({ request }, use) => {
-    await use(new StarshipsClient(request));
-  },
+  peoplePage:    async ({ request }, use) => { await use(new PeoplePage(request)); },
+  filmsPage:     async ({ request }, use) => { await use(new FilmsPage(request)); },
+  planetsPage:   async ({ request }, use) => { await use(new PlanetsPage(request)); },
+  starshipsPage: async ({ request }, use) => { await use(new StarshipsPage(request)); },
 });
 
 export { expect } from '@playwright/test';
