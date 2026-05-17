@@ -3,13 +3,24 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test:ui": "playwright test --config=playwright.config.ts",
+    "test:swapi": "playwright test --config=playwright.swapi.config.ts",
+    "test:swapi:people": "playwright test --config=playwright.swapi.config.ts tests/swapi/people/",
+    "test:swapi:films": "playwright test --config=playwright.swapi.config.ts tests/swapi/films/",
+    "test:swapi:planets": "playwright test --config=playwright.swapi.config.ts tests/swapi/planets/",
+    "test:swapi:starships": "playwright test --config=playwright.swapi.config.ts tests/swapi/starships/",
+    "test:swapi:integration": "playwright test --config=playwright.swapi.config.ts tests/swapi/integration/",
+    "test:swapi:security": "playwright test --config=playwright.swapi.config.ts tests/swapi/security/",
+    "test:swapi:report": "playwright show-report playwright-report/swapi"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.60.0",
-    "@types/node": "^25.7.0"
+    "@types/node": "^25.7.0",
+    "typescript": "^6.0.3"
   }
 }
