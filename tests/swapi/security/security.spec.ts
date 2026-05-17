@@ -74,6 +74,20 @@ test.describe('Security & Protocol', () => {
     expect([400, 406], 'Unsupported format should be 400 or 406, not 404').toContain(status);
   });
 
+  // TC-067 — defect: ?format=api exposes the Django browsable HTML UI.
+  // A public JSON API must not serve HTML from data endpoints — it leaks
+  // the framework identity and opens CSRF / HTML-injection surface.
+  // Expected: 406 Not Acceptable (or at minimum application/json).
+  test('TC-067 | ?format=api must not return HTML (browsable API must be disabled)', async ({ request }) => {
+    // Override Accept so the server does not 406 early — this exposes the real
+    // bug: DRF's browsable HTML renderer is enabled in production.
+    const response = await request.get('https://swapi.dev/api/people/1/?format=api', {
+      headers: { Accept: '*/*' },
+    });
+    const contentType = response.headers()['content-type'] ?? '';
+    expect(contentType, '?format=api must not return text/html').not.toContain('text/html');
+  });
+
   // TC-065
   test('TC-065 | URL with and without trailing slash both produce non-404 responses', async ({ request }) => {
     const [withSlash, withoutSlash] = await Promise.all([
