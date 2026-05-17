@@ -70,6 +70,16 @@ test.describe('Security & Protocol', () => {
     expect(cors, 'access-control-allow-origin header must be present').toBeDefined();
   });
 
+  // TC-066 — known defect: unsupported ?format= returns 404 instead of 400/406.
+  // The resource exists; the format is simply not supported.
+  // test.fail() documents this as a known API bug.
+  test('TC-066 | Unsupported ?format= returns 400/406, not 404 (known defect)', async ({ request }) => {
+    test.fail();
+    const response = await request.get('https://swapi.dev/api/people/1/?format=xml');
+    // The resource exists — 404 is wrong; expect 400 or 406
+    expect(response.status(), 'Unsupported format should be 400 or 406, not 404').toBeOneOf([400, 406]);
+  });
+
   // TC-065
   test('TC-065 | URL with and without trailing slash both produce non-404 responses', async ({ request }) => {
     const [withSlash, withoutSlash] = await Promise.all([
