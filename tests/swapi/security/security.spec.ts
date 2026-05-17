@@ -77,7 +77,8 @@ test.describe('Security & Protocol', () => {
     test.fail();
     const response = await request.get('https://swapi.dev/api/people/1/?format=xml');
     // The resource exists — 404 is wrong; expect 400 or 406
-    expect(response.status(), 'Unsupported format should be 400 or 406, not 404').toBeOneOf([400, 406]);
+    const status = response.status();
+    expect([400, 406], 'Unsupported format should be 400 or 406, not 404').toContain(status);
   });
 
   // TC-065
