@@ -6,128 +6,118 @@
  * TC-018  "Have an account? Log in" link switches to login form
  */
 
-import { test, expect } from "./helpers/fixtures";
-import { VALID, uniqueEmail } from "./helpers/test-data";
+import { test, expect } from "../fixtures/fixtures";
+import { VALID, uniqueEmail } from "../test-data/test-data";
 
 // ─── TC-011 ───────────────────────────────────────────────────────────────────
 test.describe("TC-011 | Password visibility toggle", () => {
-  test("password field is hidden by default", async ({ signup }) => {
-    await signup.goto();
-    await signup.openPopup();
-    await expect(signup.passwordField()).toHaveAttribute("type", "password");
+
+  test.beforeEach(async ({ signupActions }) => {
+    await signupActions.goto();
+    await signupActions.openPopup();
   });
 
-  test("toggle reveals then hides the password", async ({ signup }) => {
-    await signup.goto();
-    await signup.openPopup();
-    await signup.fillForm({ password: VALID.password });
-    await signup.passwordToggle().click();
-    await expect(signup.passwordField()).toHaveAttribute("type", "text");
-    await signup.passwordToggle().click();
-    await expect(signup.passwordField()).toHaveAttribute("type", "password");
+  test("password field is hidden by default", async ({ signupAssert }) => {
+    await signupAssert.passwordTypeIsPassword();
   });
+
+  test("toggle reveals then hides the password", async ({ signupActions, signupAssert }) => {
+    await signupActions.fillForm({ password: VALID.password });
+    await signupActions.passwordToggle().click();
+    await signupAssert.passwordTypeIsText();
+    await signupActions.passwordToggle().click();
+    await signupAssert.passwordTypeIsPassword();
+  });
+
 });
 
 // ─── TC-012 ───────────────────────────────────────────────────────────────────
 test.describe("TC-012 | Submit disabled with partial input", () => {
-  test("stays disabled with only email filled", async ({ signup }) => {
-    await signup.goto();
-    await signup.openPopup();
-    await signup.fillForm({ email: uniqueEmail() });
-    await signup.page.keyboard.press("Tab");
-    await expect(signup.submitBtn()).toBeDisabled();
+
+  test.beforeEach(async ({ signupActions }) => {
+    await signupActions.goto();
+    await signupActions.openPopup();
   });
 
-  test("stays disabled with only password filled", async ({ signup }) => {
-    await signup.goto();
-    await signup.openPopup();
-    await signup.fillForm({ password: VALID.password });
-    await signup.page.keyboard.press("Tab");
-    await expect(signup.submitBtn()).toBeDisabled();
+  test("stays disabled with only email filled", async ({ signupActions, signupAssert }) => {
+    await signupActions.fillForm({ email: uniqueEmail() });
+    await signupActions.page.keyboard.press("Tab");
+    await signupAssert.submitIsDisabled();
   });
 
-  test("enables when both valid email and password are provided", async ({ signup }) => {
-    await signup.goto();
-    await signup.openPopup();
-    await signup.fillForm({ email: uniqueEmail(), password: VALID.password });
-    await signup.page.keyboard.press("Tab");
-    await expect(signup.submitBtn()).toBeEnabled();
+  test("stays disabled with only password filled", async ({ signupActions, signupAssert }) => {
+    await signupActions.fillForm({ password: VALID.password });
+    await signupActions.page.keyboard.press("Tab");
+    await signupAssert.submitIsDisabled();
   });
+
+  test("enables when both valid email and password are provided", async ({ signupActions, signupAssert }) => {
+    await signupActions.fillForm({ email: uniqueEmail(), password: VALID.password });
+    await signupActions.page.keyboard.press("Tab");
+    await signupAssert.submitIsEnabled();
+  });
+
 });
 
 // ─── TC-013 ───────────────────────────────────────────────────────────────────
 test.describe("TC-013 | LinkedIn OAuth", () => {
-  test("LinkedIn button is present in sign-up popup", async ({ signup }) => {
-    await signup.goto();
-    await signup.openPopup();
-    await expect(signup.linkedInBtn()).toBeVisible({ timeout: 3000 });
+
+  test.beforeEach(async ({ signupActions }) => {
+    await signupActions.goto();
+    await signupActions.openPopup();
   });
 
-  test("clicking LinkedIn button opens a new popup/tab", async ({ signup, context }) => {
-    await signup.goto();
-    await signup.openPopup();
-
-    if (!(await signup.linkedInBtn().isVisible())) {
-      test.skip(true, "LinkedIn OAuth button not found — skipping");
-      return;
-    }
-
-    let popup: import("@playwright/test").Page | null = null;
-    try {
-      [popup] = await Promise.all([
-        context.waitForEvent("page", { timeout: 10_000 }),
-        signup.linkedInBtn().click(),
-      ]);
-      await popup.waitForLoadState("domcontentloaded", { timeout: 10_000 });
-      expect(popup.url()).toMatch(/linkedin\.com/);
-    } finally {
-      if (popup && !popup.isClosed()) await popup.close();
-    }
+  test("LinkedIn button is present in sign-up popup", async ({ signupAssert }) => {
+    await signupAssert.linkedInBtnIsVisible();
   });
+
+  test("clicking LinkedIn button navigates to LinkedIn OAuth", async ({ signupActions, signupAssert }) => {
+    test.skip(!(await signupActions.linkedInBtn().isVisible()), "LinkedIn button not found");
+    await signupActions.linkedInBtn().click();
+    await signupAssert.pageUrlMatches(/linkedin\.com/);
+  });
+
 });
 
 // ─── TC-017 ───────────────────────────────────────────────────────────────────
 test.describe("TC-017 | Terms and conditions", () => {
-  test("link is present in sign-up popup", async ({ signup }) => {
-    await signup.goto();
-    await signup.openPopup();
-    await expect(signup.termsLink()).toBeVisible();
+
+  test.beforeEach(async ({ signupActions }) => {
+    await signupActions.goto();
+    await signupActions.openPopup();
   });
 
-  test("link opens correct Freightos URL", async ({ signup, context }) => {
-    await signup.goto();
-    await signup.openPopup();
-
-    let newPage: import("@playwright/test").Page | null = null;
-    try {
-      [newPage] = await Promise.all([
-        context.waitForEvent("page", { timeout: 10_000 }),
-        signup.termsLink().click(),
-      ]);
-      await newPage.waitForLoadState("domcontentloaded", { timeout: 10_000 });
-      expect(newPage.url()).toContain("freightos-buyer-tcs");
-    } finally {
-      if (newPage && !newPage.isClosed()) await newPage.close();
-    }
+  test("link is present in sign-up popup", async ({ signupAssert }) => {
+    await signupAssert.termsLinkIsVisible();
   });
+
+  test("link opens correct Freightos URL in a new tab", async ({ signupActions, context }) => {
+    const [newTab] = await Promise.all([
+      context.waitForEvent("page"),
+      signupActions.termsLink().click(),
+    ]);
+    await expect(newTab).toHaveURL(/freightos-buyer-tcs/);
+    await newTab.close();
+  });
+
 });
 
 // ─── TC-018 ───────────────────────────────────────────────────────────────────
 test.describe("TC-018 | Log in link", () => {
-  test("'Log in' link is visible inside the sign-up popup", async ({ signup }) => {
-    await signup.goto();
-    await signup.openPopup();
-    await expect(signup.logInLink()).toBeVisible();
+
+  test.beforeEach(async ({ signupActions }) => {
+    await signupActions.goto();
+    await signupActions.openPopup();
   });
 
-  test("clicking 'Log in' switches the modal to the login form", async ({ signup }) => {
-    await signup.goto();
-    await signup.openPopup();
-    await signup.logInLink().click();
-    await expect(signup.submitBtn()).not.toBeVisible({ timeout: 5000 });
-    const loginIndicator = signup.page.locator(
-      'button:has-text("Log in"), button:has-text("Sign in"), h2:has-text("Log"), h2:has-text("Welcome back")'
-    );
-    await expect(loginIndicator.first()).toBeVisible({ timeout: 5000 });
+  test("Log in link is visible inside the sign-up popup", async ({ signupAssert }) => {
+    await signupAssert.logInLinkIsVisible();
   });
+
+  test("clicking Log in switches the modal to the login form", async ({ signupActions, signupAssert }) => {
+    await signupActions.logInLink().click();
+    await signupAssert.submitIsHidden();
+    await signupAssert.loginFormSubmitIsVisible();
+  });
+
 });

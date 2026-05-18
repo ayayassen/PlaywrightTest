@@ -33,10 +33,6 @@ export default defineConfig({
     // Cap individual actions so a hung click/fill can't consume the full test budget.
     actionTimeout: 15_000,
 
-    // swapi.dev TLS certificate is expired — needed when the swapi tests run
-    // under this config (e.g. plain `npx playwright test`).
-    ignoreHTTPSErrors: true,
-
     baseURL: 'https://ship.freightos.com',
     // Limit artifact recording to CI — finalization runs inside the test timeout
     // budget and can exhaust it on a heavy SPA even when the test passes.

@@ -1,86 +1,117 @@
-/**
+﻿/**
  * TC-024  Search button is disabled until required fields are filled
- * TC-025  Origin field opens an autocomplete dropdown
- * TC-026  Destination field opens an autocomplete dropdown
+ * TC-025  Origin field autocomplete behaviour
+ * TC-026  Destination field autocomplete behaviour
  * TC-027  Load field opens a type selector
- * TC-028  Completing the search form prompts sign-up or returns results
+ * TC-028  Completing the form enables search and triggers navigation
  */
 
 import { test, expect } from "./helpers/fixtures";
 
-// ─── TC-024 ───────────────────────────────────────────────────────────────────
+// ─── TC-024 | Search button state ─────────────────────────────────────────────
 test.describe("TC-024 | Search button state", () => {
-  test("is disabled on page load", async ({ search }) => {
+  test.beforeEach(async ({ search }) => {
     await search.goto();
-    await expect(search.searchBtn().first()).toBeDisabled();
+  });
+
+  test("is disabled on page load before any input", async ({ search }) => {
+    await expect(search.searchBtn()).toBeDisabled();
+  });
+
+  test("stays disabled when only origin is filled", async ({ search }) => {
+    await search.selectOrigin("Shanghai");
+    // One field is not enough — destination is still required.
+    await expect(search.searchBtn()).toBeDisabled();
+  });
+
+  test("stays disabled when only destination is filled", async ({ search }) => {
+    await search.selectDestination("Los Angeles");
+    await expect(search.searchBtn()).toBeDisabled();
   });
 });
 
-// ─── TC-025 ───────────────────────────────────────────────────────────────────
+// ─── TC-025 | Origin field ────────────────────────────────────────────────────
 test.describe("TC-025 | Origin field", () => {
-  test("clicking opens the origin panel", async ({ search }) => {
+  test.beforeEach(async ({ search }) => {
     await search.goto();
+    // Open the origin panel once for every test in this group.
     await search.clickOrigin();
-    await expect(search.originAddressSelect()).toBeVisible({ timeout: 5000 });
   });
 
-  test("typing shows matching suggestions", async ({ search }) => {
-    await search.goto();
-    await search.clickOrigin();
+  test("clicking origin heading opens the address panel", async ({ search }) => {
+    await expect(search.originAddressSelect()).toBeVisible();
+  });
+
+  test("typing a city name shows matching suggestions", async ({ search }) => {
     await search.fillOrigin("Shanghai");
-    await expect(search.autocomplete().first()).toBeVisible({ timeout: 5000 });
-    expect(await search.autocomplete().count()).toBeGreaterThan(0);
+    await expect(search.firstSuggestion()).toBeVisible();
+    expect(await search.autocompleteOptions().count()).toBeGreaterThan(0);
+  });
+
+  test("typing gibberish shows no suggestions", async ({ search }) => {
+    await search.fillOrigin("zzzzzzzzzzz999");
+    // Either the dropdown never appears or it shows zero option elements.
+    // toHaveCount(0) retries until the global expect.timeout, giving the API
+    // time to respond before we declare no results.
+    await expect(search.autocompleteOptions()).toHaveCount(0);
   });
 });
 
-// ─── TC-026 ───────────────────────────────────────────────────────────────────
+// ─── TC-026 | Destination field ───────────────────────────────────────────────
 test.describe("TC-026 | Destination field", () => {
-  test("clicking opens the destination panel", async ({ search }) => {
+  test.beforeEach(async ({ search }) => {
     await search.goto();
     await search.clickDestination();
-    await expect(search.destAddressSelect()).toBeVisible({ timeout: 5000 });
   });
 
-  test("typing shows matching suggestions", async ({ search }) => {
-    await search.goto();
-    await search.clickDestination();
+  test("clicking destination heading opens the address panel", async ({ search }) => {
+    await expect(search.destAddressSelect()).toBeVisible();
+  });
+
+  test("typing a city name shows matching suggestions", async ({ search }) => {
     await search.fillDestination("Los Angeles");
-    await expect(search.autocomplete().first()).toBeVisible({ timeout: 5000 });
-    expect(await search.autocomplete().count()).toBeGreaterThan(0);
+    await expect(search.firstSuggestion()).toBeVisible();
+    expect(await search.autocompleteOptions().count()).toBeGreaterThan(0);
+  });
+
+  test("typing gibberish shows no suggestions", async ({ search }) => {
+    await search.fillDestination("zzzzzzzzzzz999");
+    await expect(search.autocompleteOptions()).toHaveCount(0);
   });
 });
 
-// ─── TC-027 ───────────────────────────────────────────────────────────────────
+// ─── TC-027 | Load field ──────────────────────────────────────────────────────
 test.describe("TC-027 | Load field", () => {
-  test("clicking opens a type-selector", async ({ search }) => {
+  test.beforeEach(async ({ search }) => {
     await search.goto();
+  });
+
+  test("clicking load heading opens the type selector", async ({ search }) => {
     await search.clickLoad();
-    const selector = search.page.locator(
-      '[role="dialog"], [role="listbox"], [class*="load"], [class*="cargo"], [class*="shipment-type"]'
-    ).first();
-    await expect(selector).toBeVisible({ timeout: 5000 });
+    // Locator is in the POM — no raw CSS strings in the spec file.
+    await expect(search.loadTypeSelector()).toBeVisible();
   });
 });
 
-// ─── TC-028 ───────────────────────────────────────────────────────────────────
+// ─── TC-028 | Complete search form ───────────────────────────────────────────
 test.describe("TC-028 | Complete search form", () => {
-  test("search button enables after Origin and Destination are selected", async ({ search }) => {
+  test.beforeEach(async ({ search }) => {
     await search.goto();
+  });
 
-    await search.clickOrigin();
-    await search.fillOrigin("Shanghai");
-    const firstOriginSuggestion = search.autocomplete().first();
-    await expect(firstOriginSuggestion).toBeVisible({ timeout: 5000 });
-    await firstOriginSuggestion.click();
-    await search.originDoneBtn().click();
+  test("search button enables after both origin and destination are selected", async ({ search }) => {
+    await search.selectOrigin("Shanghai");
+    await search.selectDestination("Los Angeles");
+    await expect(search.searchBtn()).toBeEnabled();
+  });
 
-    await search.clickDestination();
-    await search.fillDestination("Los Angeles");
-    const firstDestSuggestion = search.autocomplete().first();
-    await expect(firstDestSuggestion).toBeVisible({ timeout: 5000 });
-    await firstDestSuggestion.click();
-    await search.originDoneBtn().click();
+  test("clicking search navigates or shows a sign-up prompt", async ({ search }) => {
+    await search.selectOrigin("Shanghai");
+    await search.selectDestination("Los Angeles");
+    await search.searchBtn().click();
 
-    await expect(search.searchBtn().first()).toBeEnabled({ timeout: 5000 });
+    // The app redirects logged-out users to sign-up/login, or shows results
+    // for logged-in users — both are valid outcomes of a successful search.
+    await expect(search.page).toHaveURL(/results|search|onboard|login|signup/);
   });
 });
